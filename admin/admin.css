@@ -344,4 +344,4 @@ header .brand-wordmark{display:block;color:#fff;font-size:19px;font-weight:850;l
 @media(max-width:600px){header .brand-wordmark{font-size:16px}}
 .click-campaign-row{grid-template-columns:minmax(0,1fr) 110px}
 .click-campaign-row span:nth-child(2){text-align:center;font-variant-numeric:tabular-nums}
-
+.push-overview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px;border:1px solid var(--line,#dce3eb);border-radius:14px}.push-overview strong{font-size:16px}.push-history{margin-top:22px}.push-history-row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line,#e4e9ef)}.push-history-row .hint{margin:0}.push-test-choice{display:flex;align-items:center;gap:8px;margin:12px 0}
