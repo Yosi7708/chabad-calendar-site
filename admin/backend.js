@@ -30,7 +30,11 @@ window.adsBackend=(()=>{
   if(path==='clicks'&&method==='GET'){const since=new Date();since.setUTCDate(since.getUTCDate()-29);const day=since.toISOString().slice(0,10);return request('/rest/v1/ad_click_counts?select=campaign_id,placement,day,clicks&day=gte.'+day+'&order=day.desc');}
   if(path==='push-broadcast'&&method==='POST')return request('/functions/v1/push-broadcast','POST',data);
   if(path==='push-stats')return request('/rest/v1/rpc/admin_push_device_stats','POST',{});
-  if(path==='push-history')return request('/rest/v1/rpc/admin_push_history','POST',{p_limit:50});
+  if(path==='push-history')return request('/rest/v1/rpc/admin_push_history_page','POST',{p_before_id:data?.beforeId??null,p_limit:data?.limit??50});
+  if(path==='push-schedules')return request('/rest/v1/rpc/admin_push_schedule_list','POST',{});
+  if(path==='push-schedule-save'&&method==='POST')return request('/rest/v1/rpc/admin_push_schedule_save','POST',{p_schedule_id:data.scheduleId||null,p_title:data.title,p_body:data.body,p_destination:data.destination,p_url:data.url||null,p_reader_title:data.readerTitle||null,p_reader_content:data.readerContent||null,p_schedule_type:data.scheduleType,p_local_date:data.localDate||null,p_local_time:data.localTime,p_weekdays:data.weekdays||[],p_month_day:data.monthDay??null,p_target_mode:data.targetMode||'test'});
+  if(path==='push-schedule-action'&&method==='POST')return request('/rest/v1/rpc/admin_push_schedule_action','POST',{p_schedule_id:data.scheduleId,p_action:data.action});
+  if(path==='push-schedule-preview'&&method==='POST')return request('/rest/v1/rpc/admin_push_schedule_preview','POST',{p_schedule_id:data.scheduleId||null,p_schedule_type:data.scheduleType||null,p_local_date:data.localDate||null,p_local_time:data.localTime||null,p_weekdays:data.weekdays||[],p_month_day:data.monthDay??null,p_target_mode:data.targetMode||'test'});
   if(path==='push-pair-code'&&method==='POST')return request('/functions/v1/push-test-device-pair','POST',{action:'create'});
 
   if(path==='campaigns'&&method==='GET')return list();
