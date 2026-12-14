@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#163b62">
 <title>ממשק ניהול · לוח חב״ד</title>
-<link rel="stylesheet" href="./admin.css?v=release-097">
+<link rel="stylesheet" href="./admin.css?v=release-098">
 <script defer src="./config.js">
 </script>
 <script defer src="./backend.js?v=release-097">
 </script>
 <script defer src="./manager-settings.js">
 </script>
-<script defer src="./admin.js?v=release-097">
+<script defer src="./admin.js?v=release-098">
 </script>
 </head>
 <body>
@@ -151,13 +151,13 @@
 <button id="push-pair-copy" type="button" class="outline" hidden>העתקת קוד</button>
 </div>
 </section>
-<div class="push-management-grid">
 <section class="push-composer admin-card" aria-labelledby="push-title">
-<div>
-<h3 id="push-title">שליחת הודעת פוש</h3>
-<p class="hint">נסחו הודעה ובחרו לאן היא תוביל. שליחת בדיקה מגיעה רק למכשיר ששויך מתוך האפליקציה.</p>
+<div class="push-composer-heading">
+<h3 id="push-title">הודעה חדשה</h3>
+<p class="hint">נסחו הודעה אחת ובחרו לאן היא תוביל. לאחר מכן בחרו אם לשלוח עכשיו או לתזמן — אלה שתי אפשרויות שליחה לאותה הודעה.</p>
 </div>
 <form id="push-form">
+<div class="push-message-fields">
 <label>כותרת ההתראה<input id="push-title-input" maxlength="80" required>
 </label>
 <label>תוכן ההודעה<textarea id="push-body-input" maxlength="240" rows="3" required>
@@ -181,16 +181,20 @@
 </label>
 <label id="push-url-field" hidden>כתובת HTTPS<input id="push-url" type="url" dir="ltr" placeholder="https://" maxlength="2048">
 </label>
-<label class="push-test-choice">
-<input id="push-test-only" type="checkbox"> שליחה למכשיר המשויך לבדיקה בלבד</label>
-<button type="submit" class="primary">שליחה</button>
-</form>
-</section>
-<section class="push-scheduler admin-card" aria-labelledby="push-schedule-heading">
-<h3 id="push-schedule-heading">תזמון הודעה</h3>
-<div class="schedule-intro">
-<p class="hint">התאריך והשעה יחושבו לפי השעון המקומי של כל מכשיר. מכשירים שטרם דיווחו אזור זמן יופיעו כחסרים ולא יקבלו שליחה מתוזמנת. ברירת המחדל היא מכשיר הבדיקה המשויך. שליחה לכל המכשירים דורשת בחירה מפורשת. במעבר לשעון קיץ שעה מקומית שאינה קיימת תידלג; בשעון חורף שעה חוזרת תישלח פעם אחת.</p>
 </div>
+<fieldset class="push-delivery-choice">
+<legend>מתי לשלוח את ההודעה?</legend>
+<label class="push-delivery-option"><input type="radio" name="push-delivery-mode" value="immediate" checked><span><strong>שליחה מיידית</strong><small>שליחה עכשיו למכשיר בדיקה או לכל המכשירים הפעילים.</small></span></label>
+<label class="push-delivery-option"><input type="radio" name="push-delivery-mode" value="scheduled"><span><strong>תזמון</strong><small>שליחה במועד המקומי של המכשירים, לפי תדירות שתבחרו.</small></span></label>
+</fieldset>
+<div id="push-immediate-controls" class="push-delivery-controls">
+<p class="push-audience-hint">קהל: שליחה מיידית לכל המכשירים הפעילים. לסבב בדיקה, סמנו שליחה למכשיר המשויך בלבד.</p>
+<label class="push-test-choice"><input id="push-test-only" type="checkbox"> שליחה מיידית למכשיר המשויך לבדיקה בלבד</label>
+<button id="push-send-now" type="submit" class="primary">שליחה מיידית</button>
+</div>
+<section id="push-schedule-controls" class="push-schedule-controls" hidden aria-labelledby="push-schedule-heading">
+<h4 id="push-schedule-heading">מועד וקהל לתזמון</h4>
+<p class="schedule-intro hint">התזמון יחושב לפי השעון המקומי של כל מכשיר. מכשיר ללא אזור זמן מדווח יופיע כחסר ולא יקבל את התזמון. במעבר לשעון קיץ שעה שאינה קיימת תידלג; בשעון חורף שעה חוזרת תישלח פעם אחת.</p>
 <div class="schedule-fields">
 <label>יעד התזמון<select id="push-schedule-target">
 <option value="test">מכשיר בדיקה בלבד (ברירת מחדל)</option>
@@ -207,7 +211,7 @@
 </label>
 <label id="push-schedule-date-field">תאריך מקומי<input id="push-schedule-date" type="date">
 </label>
-<label>שעה מקומית בכל מכשיר<input id="push-schedule-time" type="time" required>
+<label>שעה מקומית בכל מכשיר<input id="push-schedule-time" type="time">
 </label>
 <fieldset id="push-schedule-weekdays" hidden>
 <legend>ימים בשבוע</legend>
@@ -237,13 +241,14 @@
 </div>
 <div id="push-schedule-preview-result" class="hint" role="status">
 </div>
-<div class="push-schedules">
-<h4>תזמונים שמורים</h4>
+</section>
+<div class="push-schedules" aria-labelledby="push-schedules-heading">
+<h4 id="push-schedules-heading">תזמונים שמורים</h4>
 <div id="push-schedule-list">
 </div>
 </div>
+</form>
 </section>
-</div>
 <section class="push-history">
 <h3>היסטוריית שליחות</h3>
 <p class="hint">״התקבלו״ מציין אישור מהשירות של Expo, ולא אישור שההתראה הוצגה במכשיר.</p>
