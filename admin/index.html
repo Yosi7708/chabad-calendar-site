@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#163b62">
 <title>ממשק ניהול · לוח חב״ד</title>
-<link rel="stylesheet" href="./admin.css?v=release-098">
+<link rel="stylesheet" href="./admin.css?v=release-100">
 <script defer src="./config.js">
 </script>
-<script defer src="./backend.js?v=release-097">
+<script defer src="./backend.js?v=release-100">
 </script>
 <script defer src="./manager-settings.js">
 </script>
-<script defer src="./admin.js?v=release-099">
+<script defer src="./admin.js?v=release-100">
 </script>
 </head>
 <body>
@@ -175,10 +175,22 @@
 </label>
 <label id="push-reader-title-field" hidden>כותרת בקורא<input id="push-reader-title" maxlength="120">
 </label>
-<label id="push-reader-body-field" hidden>תוכן בקורא<textarea id="push-reader-body" maxlength="50000" rows="8">
+<div id="push-reader-body-field" hidden><label id="push-reader-plain-label" hidden>תוכן פשוט להדבקה<textarea id="push-reader-body" maxlength="50000" rows="8">
 </textarea>
 <small class="hint">עד 50,000 תווים. התוכן המלא ייפתח בקורא האפליקציה.</small>
 </label>
+<div id="push-reader-editor" class="push-reader-editor">
+<div class="push-reader-toolbar" role="toolbar" aria-label="עיצוב הטקסט בקורא">
+<button type="button" data-reader-command="bold" aria-pressed="false" aria-label="הדגשה"><strong>B</strong></button>
+<label>גודל טקסט<select id="push-reader-size" aria-label="גודל הטקסט המסומן"><option value="normal">רגיל</option><option value="small">קטן</option><option value="large">גדול</option></select></label>
+<label>אימוג׳י<select id="push-reader-emoji" aria-label="בחירת אימוג׳י"><option value="">בחירה…</option><option>😊</option><option>❤️</option><option>✨</option><option>🙏</option><option>📖</option><option>🌱</option><option>🕯️</option></select></label>
+</div>
+<div id="push-reader-rich-editor" class="push-reader-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="תוכן מעוצב שיוצג בקורא" dir="auto"></div>
+<button id="push-reader-plain-toggle" type="button" class="outline">עריכת טקסט פשוט</button>
+<p class="hint">סמנו טקסט כדי לעצב או לשנות גודל. התצוגה מראה את העיצוב שנשמר; הגופן וגודל הבסיס מותאמים להגדרות הקורא במכשיר.</p>
+<section class="push-reader-preview" aria-label="תצוגה מקדימה בקורא"><h4 id="push-reader-preview-title"></h4><div id="push-reader-preview-content"></div></section>
+</div>
+</div>
 <label id="push-url-field" hidden>כתובת HTTPS<input id="push-url" type="url" dir="ltr" placeholder="https://" maxlength="2048">
 </label>
 </div>
