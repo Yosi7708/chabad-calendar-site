@@ -547,11 +547,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .push-reader-rich-editor:focus{outline:3px solid rgba(100,121,111,.18);border-color:#64796f}
 .push-reader-rich-editor:empty:before{content:'כתבו כאן את התוכן שיופיע בקורא…';color:#8a908d;pointer-events:none}
 .push-reader-rich-editor p{margin:0 0 10px}
-.push-reader-rich-editor [data-bold=true]{font-weight:700}.push-reader-rich-editor [data-bold=false]{font-weight:400}
+.push-reader-rich-editor [data-bold=true]{font-weight:700}.push-reader-rich-editor [data-bold=false]{font-weight:400}.push-reader-rich-editor [data-italic=true]{font-style:italic}.push-reader-rich-editor [data-italic=false]{font-style:normal}.push-reader-rich-editor [data-size=normal]{font-size:1em}.push-reader-rich-editor [data-size=small]{font-size:.8em}.push-reader-rich-editor [data-size=large]{font-size:1.25em}
 .push-reader-preview{padding:14px;border:1px solid #e7e3db;border-radius:11px;background:#faf9f5;color:#343d3b;direction:rtl;text-align:right}
 .push-reader-preview h4{margin:0 0 10px;font-size:17px}
 .push-reader-preview p{margin:0 0 10px;line-height:1.8;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
-.push-reader-preview [data-bold=false]{font-weight:400}
+.push-reader-preview [data-bold=false]{font-weight:400}.push-reader-preview [data-italic=true]{font-style:italic}.push-reader-preview [data-italic=false]{font-style:normal}.push-reader-preview [data-size=normal]{font-size:1em}
 .push-reader-preview [data-size=small]{font-size:.8em}.push-reader-preview [data-size=large]{font-size:1.25em}
 .push-reader-preview p:last-child{margin-bottom:0}
 #push-form{display:block}
