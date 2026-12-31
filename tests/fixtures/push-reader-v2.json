@@ -1,0 +1,55 @@
+{
+  "valid": [
+    {
+      "name": "centered Hebrew heading and mixed-script paragraph",
+      "document": {
+        "schema": "luach.push-reader",
+        "version": 2,
+        "blocks": [
+          {"type":"heading","level":1,"align":"center","direction":"rtl","runs":[{"text":"עדכון היום","bold":true,"size":"large"}]},
+          {"type":"paragraph","align":"start","direction":"rtl","runs":[{"text":"שלום "},{"text":"Hello 👋","italic":true},{"text":" לכולם","underline":true}]}
+        ]
+      },
+      "plain": "עדכון היום\n\nשלום Hello 👋 לכולם"
+    },
+    {
+      "name": "quote and explicit hard breaks",
+      "document": {
+        "schema": "luach.push-reader",
+        "version": 2,
+        "blocks": [
+          {"type":"quote","align":"justify","direction":"ltr","runs":[{"text":"First line\nSecond line","size":"small"}]},
+          {"type":"paragraph","align":"end","direction":"ltr","runs":[{"text":"Read more","href":"https://example.org/read?day=1"}]}
+        ]
+      },
+      "plain": "First line\nSecond line\n\nRead more"
+    },
+    {
+      "name": "nested list markers occur once with list-only line breaks",
+      "document": {
+        "schema": "luach.push-reader",
+        "version": 2,
+        "blocks": [
+          {"type":"paragraph","align":"center","direction":"rtl","runs":[{"text":"רשימה"}]},
+          {"type":"list-item","align":"start","direction":"rtl","list":{"kind":"bullet","depth":0,"marker":"•"},"runs":[{"text":"ראשון"}]},
+          {"type":"list-item","align":"start","direction":"rtl","list":{"kind":"number","depth":1,"marker":"2."},"runs":[{"text":"שני","bold":false}]},
+          {"type":"list-item","align":"start","direction":"rtl","list":{"kind":"number","depth":2,"marker":"9999."},"runs":[{"text":"שלישי"}]},
+          {"type":"paragraph","align":"start","direction":"rtl","runs":[{"text":"סיום"}]}
+        ]
+      },
+      "plain": "רשימה\n\n• ראשון\n  2. שני\n    9999. שלישי\n\nסיום"
+    }
+  ],
+  "invalid": [
+    {"name":"unknown version","document":{"schema":"luach.push-reader","version":3,"blocks":[]},"plain":""},
+    {"name":"unknown run field","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"center","direction":"rtl","runs":[{"text":"שלום","color":"red"}]}]},"plain":"שלום"},
+    {"name":"unknown block field","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"center","direction":"rtl","background":"red","runs":[{"text":"שלום"}]}]},"plain":"שלום"},
+    {"name":"mismatched fallback","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"center","direction":"rtl","runs":[{"text":"שלום"}]}]},"plain":"אחר"},
+    {"name":"unsafe link","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"start","direction":"ltr","runs":[{"text":"link","href":"javascript:alert(1)"}]}]},"plain":"link"},
+    {"name":"credentialed link","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"start","direction":"ltr","runs":[{"text":"link","href":"https://user:pass@example.org/"}]}]},"plain":"link"},
+    {"name":"arbitrary bullet marker","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"list-item","align":"start","direction":"rtl","list":{"kind":"bullet","depth":0,"marker":"-"},"runs":[{"text":"item"}]}]},"plain":"- item"},
+    {"name":"numbered marker zero","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"list-item","align":"start","direction":"ltr","list":{"kind":"number","depth":0,"marker":"0."},"runs":[{"text":"item"}]}]},"plain":"0. item"},
+    {"name":"missing explicit direction","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"center","runs":[{"text":"שלום"}]}]},"plain":"שלום"},
+    {"name":"list metadata on paragraph","document":{"schema":"luach.push-reader","version":2,"blocks":[{"type":"paragraph","align":"center","direction":"rtl","list":{"kind":"bullet","depth":0,"marker":"•"},"runs":[{"text":"שלום"}]}]},"plain":"שלום"}
+  ]
+}

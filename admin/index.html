@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#163b62">
 <title>ממשק ניהול · לוח חב״ד</title>
-<link rel="stylesheet" href="./admin.css?v=release-102">
+<link rel="stylesheet" href="./admin.css?v=release-106">
+<link rel="stylesheet" href="./vendor/quill-2.0.3/quill.snow.css?v=2.0.3">
+<script defer src="./vendor/quill-2.0.3/quill.js?v=2.0.3"></script>
 <script defer src="./config.js">
 </script>
-<script defer src="./backend.js?v=release-102">
+<script defer src="./backend.js?v=release-105">
 </script>
 <script defer src="./manager-settings.js">
 </script>
-<script defer src="./admin.js?v=release-102">
-</script>
+<script type="module" src="./admin.js?v=release-106"></script>
 </head>
 <body>
 <a class="skip-link" href="#admin-content">מעבר לתוכן הניהול</a>
@@ -25,8 +26,7 @@
 <button id="logout" class="outline" hidden>יציאה</button>
 </header>
 <main>
-<p id="message" role="status" aria-live="polite">
-</p>
+<p id="message" role="status" aria-live="polite"></p>
 <section id="auth-loading" class="card auth-loading" role="status" aria-live="polite">
 <span class="loading-spinner" aria-hidden="true">
 </span>
@@ -135,7 +135,13 @@
 </div>
 </section>
 </details>
-<section id="push-panel" class="card push-panel" hidden aria-labelledby="push-title">
+<section id="push-panel" class="card push-panel" data-push-view="compose" hidden aria-labelledby="push-title">
+<nav class="push-workflow" aria-label="אזורי ניהול הודעות פוש">
+<button type="button" data-push-view-tab="compose" aria-pressed="true">כתיבה וטיוטות</button>
+<button type="button" data-push-view-tab="scheduled" aria-pressed="false">תזמונים</button>
+<button type="button" data-push-view-tab="sent" aria-pressed="false">נשלחו</button>
+</nav>
+<p id="push-view-description" class="push-view-description" aria-live="polite">טיוטות נשמרות בדפדפן הזה בלבד. בדקו את היעד לפני שליחה.</p>
 <section class="push-overview" aria-label="סיכום מכשירים">
 <div class="push-stat">
 <strong id="push-device-total">—</strong>
@@ -157,6 +163,11 @@
 <p class="hint">נסחו הודעה אחת ובחרו לאן היא תוביל. לאחר מכן בחרו אם לשלוח עכשיו או לתזמן — אלה שתי אפשרויות שליחה לאותה הודעה.</p>
 </div>
 <form id="push-form">
+<section class="push-draft-manager" aria-labelledby="push-drafts-heading">
+<div class="push-draft-heading"><div><h4 id="push-drafts-heading">טיוטות מקומיות</h4><p class="hint">נשמרות בדפדפן הזה בלבד, ואינן נשלחות מעצמן.</p></div><span id="push-draft-save-state" class="push-draft-save-state" role="status">אין שינוי שלא נשמר</span></div>
+<div class="push-draft-controls"><label>שם הטיוטה<input id="push-draft-name" maxlength="80" placeholder="למשל: הודעת שבת"></label><button id="push-draft-save" type="button" class="outline">שמירת טיוטה</button><button id="push-draft-new" type="button" class="outline">טיוטה חדשה</button></div>
+<div id="push-draft-list" class="push-draft-list"></div>
+</section>
 <div class="push-message-fields">
 <label>כותרת ההתראה<input id="push-title-input" maxlength="80" required>
 </label>
@@ -173,6 +184,7 @@
 <option value="url">קישור HTTPS חיצוני</option>
 </select>
 </label>
+<p id="push-times-ios-note" class="hint" hidden>ב־Android ייפתחו זמני היום. ב־iPhone היעד ייפתח בלוח השנה, כי מסך זמני היום אינו זמין כיעד פוש בגרסה הנוכחית.</p>
 <label id="push-reader-title-field" hidden>כותרת בקורא<input id="push-reader-title" maxlength="120">
 </label>
 <div id="push-reader-body-field" hidden><label id="push-reader-plain-label" hidden>תוכן פשוט להדבקה<textarea id="push-reader-body" maxlength="50000" rows="8">
@@ -180,30 +192,47 @@
 <small class="hint">עד 50,000 תווים. התוכן המלא ייפתח בקורא האפליקציה.</small>
 </label>
 <div id="push-reader-editor" class="push-reader-editor">
-<div class="push-reader-toolbar" role="toolbar" aria-label="עיצוב הטקסט בקורא">
-<button type="button" data-reader-command="bold" aria-pressed="false" aria-label="הדגשה"><strong>B</strong></button>
-<button type="button" data-reader-command="italic" aria-pressed="false" aria-label="טקסט נטוי"><em>I</em></button>
-<button type="button" id="push-reader-linebreak" aria-label="הוספת שורה חדשה">שורה חדשה</button>
-<label>גודל טקסט<select id="push-reader-size" aria-label="גודל הטקסט המסומן"><option value="normal">רגיל</option><option value="small">קטן</option><option value="large">גדול</option></select></label>
-<label>אימוג׳י<select id="push-reader-emoji" aria-label="בחירת אימוג׳י"><option value="">בחירה…</option><option>😊</option><option>❤️</option><option>✨</option><option>🙏</option><option>📖</option><option>🌱</option><option>🕯️</option></select></label>
+<div id="push-reader-toolbar" class="push-reader-toolbar" role="toolbar" aria-label="כלי עיצוב לתוכן שיוצג בקורא">
+<label class="push-reader-tool-select"><span>מבנה</span><select class="ql-header" aria-label="סוג פסקה"><option value="">פסקה</option><option value="1">כותרת גדולה</option><option value="2">כותרת משנה</option></select></label>
+<button type="button" class="ql-bold" aria-label="הדגשה" title="הדגשה"><strong>ב</strong></button>
+<button type="button" class="ql-italic" aria-label="טקסט נטוי" title="טקסט נטוי"><em>נ</em></button>
+<button type="button" class="ql-underline" aria-label="קו תחתון" title="קו תחתון"><u>ק</u></button>
+<label class="push-reader-tool-select"><span>גודל</span><select class="ql-size" aria-label="גודל טקסט"><option value="">רגיל</option><option value="small">קטן</option><option value="large">גדול</option></select></label>
+<button type="button" class="ql-blockquote" aria-label="ציטוט" title="ציטוט">❝</button>
+<button type="button" class="ql-list" value="bullet" aria-label="רשימה עם תבליטים" title="רשימה עם תבליטים">• רשימה</button>
+<button type="button" class="ql-list" value="ordered" aria-label="רשימה ממוספרת" title="רשימה ממוספרת">1. רשימה</button>
+<button type="button" data-reader-indent="out" aria-label="הקטנת הזחה" title="הקטנת הזחה">⇤</button>
+<button type="button" data-reader-indent="in" aria-label="הגדלת הזחה" title="הגדלת הזחה">⇥</button>
+<div class="push-reader-alignment" role="group" aria-label="יישור הפסקה">
+<button type="button" data-reader-align="start" aria-label="יישור לתחילת השורה" title="יישור לתחילת השורה">תחילה</button>
+<button type="button" data-reader-align="center" aria-label="יישור למרכז" title="יישור למרכז">מרכז</button>
+<button type="button" data-reader-align="end" aria-label="יישור לסוף השורה" title="יישור לסוף השורה">סוף</button>
+<button type="button" data-reader-align="justify" aria-label="יישור לשני הצדדים" title="יישור לשני הצדדים">מלא</button>
 </div>
-<div id="push-reader-rich-editor" class="push-reader-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="תוכן מעוצב שיוצג בקורא" dir="auto"></div>
+<div class="push-reader-tool-select"><span>כיוון</span><div id="push-reader-direction" class="push-reader-alignment" role="group" aria-label="כיוון הפסקה"><button type="button" data-reader-direction="rtl" aria-pressed="true">מימין לשמאל</button><button type="button" data-reader-direction="ltr" aria-pressed="false">משמאל לימין</button></div></div>
+<button type="button" data-reader-link aria-label="קישור HTTPS" title="הוספת קישור HTTPS">קישור</button>
+<button type="button" data-reader-undo aria-label="ביטול פעולה" title="ביטול פעולה">↶</button>
+<button type="button" data-reader-redo aria-label="חזרה על פעולה" title="חזרה על פעולה">↷</button>
+<button type="button" class="ql-clean" aria-label="ניקוי עיצוב" title="ניקוי עיצוב">ניקוי</button>
+</div>
+<label class="push-reader-emoji-control"><span>הוספת אימוג׳י</span><select id="push-reader-emoji" aria-label="הוספת אימוג׳י"><option value="">בחירה…</option><option>😊</option><option>❤️</option><option>✨</option><option>🙏</option><option>📖</option><option>🌱</option><option>🕯️</option></select></label>
+<div class="push-reader-editor-stage"><div class="push-reader-editor-column"><div id="push-reader-rich-editor" class="push-reader-rich-editor" role="textbox" aria-multiline="true" aria-label="תוכן מעוצב שיוצג בקורא" dir="rtl"></div></div>
+<section class="push-reader-preview" aria-label="תצוגה מקדימה ברוחב קורא המכשיר"><div class="push-reader-phone"><div class="push-reader-phone-label">תצוגה מקורבת בקורא במכשיר</div><h4 id="push-reader-preview-title"></h4><div id="push-reader-preview-content"></div></div></section></div>
 <button id="push-reader-plain-toggle" type="button" class="outline">עריכת טקסט פשוט</button>
-<p class="hint">סמנו טקסט כדי להדגיש, להטות או לשנות גודל. Enter פותח פסקה חדשה; Shift+Enter או ״שורה חדשה״ מוסיפים ירידת שורה. אפשר להדביק טקסט רגיל או מעוצב; רק עיצובי הטקסט הנתמכים נשמרים, ללא תמונות או קישורים. הגופן וגודל הבסיס מותאמים להגדרות הקורא במכשיר.</p>
-<section class="push-reader-preview" aria-label="תצוגה מקדימה בקורא"><h4 id="push-reader-preview-title"></h4><div id="push-reader-preview-content"></div></section>
+<p class="hint">Enter פותח פסקה; Shift+Enter מוסיף שורה באותה פסקה. אפשר להדביק טקסט ועיצוב נתמך. תמונות, מדיה, צבעים, גופנים ועיצובי HTML שרירותיים אינם נשמרים. גודל הגופן הסופי עשוי להשתנות לפי הגדרות הקורא במכשיר.</p>
 </div>
 </div>
 <label id="push-url-field" hidden>כתובת HTTPS<input id="push-url" type="url" dir="ltr" placeholder="https://" maxlength="2048">
 </label>
 </div>
-<fieldset class="push-delivery-choice">
+<fieldset id="push-delivery-choice" class="push-delivery-choice">
 <legend>מתי לשלוח את ההודעה?</legend>
 <label class="push-delivery-option"><input type="radio" name="push-delivery-mode" value="immediate" checked><span><strong>שליחה מיידית</strong><small>שליחה עכשיו למכשיר בדיקה או לכל המכשירים הפעילים.</small></span></label>
 <label class="push-delivery-option"><input type="radio" name="push-delivery-mode" value="scheduled"><span><strong>תזמון</strong><small>שליחה במועד המקומי של המכשירים, לפי תדירות שתבחרו.</small></span></label>
 </fieldset>
 <div id="push-immediate-controls" class="push-delivery-controls">
-<p class="push-audience-hint">קהל: שליחה מיידית לכל המכשירים הפעילים. לסבב בדיקה, סמנו שליחה למכשיר המשויך בלבד.</p>
-<label class="push-test-choice"><input id="push-test-only" type="checkbox"> שליחה מיידית למכשיר המשויך לבדיקה בלבד</label>
+<p class="push-audience-hint">בחרו במפורש אם ההודעה מיועדת למכשיר הבדיקה או לכל המכשירים הפעילים. לא נשלח דבר בלי בחירה ואישור.</p>
+<label class="push-test-choice">קהל השליחה<select id="push-target-mode" required><option value="">בחרו קהל לפני שליחה</option><option value="test">מכשיר הבדיקה המשויך בלבד</option><option value="broadcast">כל המכשירים הפעילים</option></select></label>
 <button id="push-send-now" type="submit" class="primary">שליחה מיידית</button>
 </div>
 <section id="push-schedule-controls" class="push-schedule-controls" hidden aria-labelledby="push-schedule-heading">
@@ -263,12 +292,11 @@
 </div>
 </form>
 </section>
-<section class="push-history">
-<h3>היסטוריית שליחות</h3>
-<p class="hint">״התקבלו״ מציין אישור מהשירות של Expo, ולא אישור שההתראה הוצגה במכשיר.</p>
-<div id="push-history-list">
-</div>
-<button id="push-history-more" type="button" class="outline" hidden>טעינת שליחות קודמות</button>
+<section class="push-history" aria-labelledby="push-history-heading">
+<div class="push-history-heading"><div><h3 id="push-history-heading">הודעות שנשלחו</h3><p class="hint">״התקבלו״ הוא אישור Expo, לא אישור להצגה במכשיר. המקור נשאר ללא שינוי; ארכוב מסתיר רק מרשימת הפעילות.</p></div><label class="push-archive-toggle"><input id="push-history-show-archived" type="checkbox"> הצגת ארכיון</label></div>
+<div class="push-history-filters"><label>חיפוש הודעה<input id="push-history-query" type="search" maxlength="100" placeholder="כותרת או תוכן"></label><label>מצב<select id="push-history-status"><option value="">כל המצבים</option><option value="completed">הושלם</option><option value="partial">חלקי</option><option value="failed">נכשל</option><option value="unknown">לא ידוע</option><option value="queued">בתור</option><option value="in_progress">בתהליך</option></select></label><label>יעד<select id="push-history-destination"><option value="">כל היעדים</option><option value="reader">קורא</option><option value="calendar">לוח שנה</option><option value="events">אירועים</option><option value="study">שיעורים</option><option value="siddur">סידור</option><option value="times">זמנים</option><option value="url">קישור</option></select></label><label>סוג קהל<select id="push-history-target"><option value="">כל הקהלים</option><option value="test">בדיקה</option><option value="broadcast">כולם</option></select></label><label>מתאריך (מקומי)<input id="push-history-from" type="date"></label><label>עד תאריך כולל (מקומי)<input id="push-history-to" type="date"></label></div>
+<div id="push-history-list"></div>
+<button id="push-history-more" type="button" class="outline" hidden>טעינת הודעות קודמות</button>
 </section>
 <p id="push-status" class="hint" role="status">
 </p>
