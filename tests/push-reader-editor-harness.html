@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בדיקת עורך הודעת קורא</title>
+  <link rel="stylesheet" href="../admin/vendor/quill-2.0.3/quill.snow.css">
+  <link rel="stylesheet" href="../admin/admin.css">
+  <style>
+    body{max-width:1100px;margin:24px auto;padding:0 16px;background:#f4f3ef}
+    .push-reader-editor-stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+    .push-reader-phone{width:290px;min-height:440px;padding:22px 18px;border:8px solid #2e3936;border-radius:28px;background:#fff;box-shadow:0 12px 35px #1f302b22}
+    .push-reader-phone h1,.push-reader-phone h2,.push-reader-phone p,.push-reader-phone blockquote,.push-reader-phone .push-reader-list{margin:0 0 12px}
+    .push-reader-phone h1{font-size:1.55em;line-height:1.35}.push-reader-phone h2{font-size:1.25em}
+    .push-reader-phone blockquote{border-right:3px solid #7b9086;padding:8px 12px;background:#f6f7f4}
+    .push-reader-phone a{color:#225781;text-decoration:underline}
+    @media(max-width:760px){.push-reader-editor-stage{grid-template-columns:1fr}.push-reader-phone{max-width:100%;width:100%;box-sizing:border-box}}
+  </style>
+</head>
+<body>
+  <h1>בדיקת עורך הודעת קורא</h1>
+  <p>בדיקה מקומית בלבד. אין חיבור ל־API או לשליחת הודעות.</p>
+  <div class="push-reader-editor-stage">
+    <section>
+      <div id="push-reader-toolbar" class="push-reader-toolbar ql-toolbar ql-snow" role="toolbar" aria-label="כלי עיצוב">
+        <span class="ql-formats"><select class="ql-header"><option selected></option><option value="1"></option><option value="2"></option></select><button class="ql-bold" aria-label="מודגש"></button><button class="ql-italic" aria-label="נטוי"></button><button class="ql-underline" aria-label="קו תחתי"></button></span>
+        <span class="ql-formats"><select class="ql-size"><option value="small">קטן</option><option selected>רגיל</option><option value="large">גדול</option></select><button class="ql-blockquote" aria-label="ציטוט"></button><button class="ql-list" value="bullet" aria-label="רשימת תבליטים"></button><button class="ql-list" value="ordered" aria-label="רשימה ממוספרת"></button></span>
+      </div>
+      <div id="push-reader-rich-editor" class="push-reader-rich-editor"></div>
+      <textarea id="plain-output" aria-label="טקסט פשוט"></textarea>
+      <pre id="rich-output"></pre>
+    </section>
+    <section class="push-reader-phone" aria-label="תצוגה מקדימה בנייד"><div id="preview"></div></section>
+  </div>
+  <script defer src="../admin/vendor/quill-2.0.3/quill.js"></script>
+  <script type="module">
+    import {deltaToDocument, plainTextForDocument} from '../admin/push-reader-v2-adapter.mjs';
+    await new Promise(resolve => window.addEventListener('load', resolve, {once:true}));
+    const quill = new window.Quill('#push-reader-rich-editor',{theme:'snow',modules:{toolbar:'#push-reader-toolbar',history:{userOnly:true}},formats:['bold','italic','underline','size','header','blockquote','list','indent']});
+    const preview=document.querySelector('#preview'),plain=document.querySelector('#plain-output'),rich=document.querySelector('#rich-output');
+    function render(){const doc=deltaToDocument(quill.getContents());const text=plainTextForDocument(doc);plain.value=text??'';rich.textContent=JSON.stringify(doc,null,2);preview.replaceChildren();for(const block of doc?.blocks||[]){const tag=block.type==='heading'?(block.level===1?'h1':'h2'):block.type==='quote'?'blockquote':block.type==='list-item'?'p':'p';const row=document.createElement(tag);row.dir=block.direction;row.style.textAlign=block.align==='center'||block.align==='justify'?block.align:block.align==='start'?(block.direction==='rtl'?'right':'left'):(block.direction==='rtl'?'left':'right');if(block.type==='list-item'){const marker=document.createElement('span');marker.textContent=block.list.marker+' ';row.append(marker);row.style.paddingInlineStart=(block.list.depth*12)+'px';}for(const run of block.runs){const span=document.createElement('span');span.textContent=run.text;span.style.fontWeight=run.bold?'700':'';span.style.fontStyle=run.italic?'italic':'';span.style.textDecoration=run.underline?'underline':'';if(run.size==='small')span.style.fontSize='.8em';if(run.size==='large')span.style.fontSize='1.25em';row.append(span);}preview.append(row);}}
+    quill.on('text-change',render);quill.setText('שלום לכולם\nזו תצוגה של הודעת קורא.\n');render();
+    window.readerHarness={quill,render};
+  </script>
+</body>
+</html>
